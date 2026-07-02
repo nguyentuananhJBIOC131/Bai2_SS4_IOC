@@ -2,6 +2,8 @@ package com.example.coursemanagement.entity;
 
 import com.example.coursemanagement.enums.CourseStatus;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "courses")
@@ -18,17 +20,23 @@ public class Course {
     @Column(nullable = false)
     private CourseStatus status;
 
-    @Column(name = "instructor_id", nullable = false)
-    private Long instructorId;
+    // Thay đổi: từ Long instructorId sang ManyToOne
+    @ManyToOne
+    @JoinColumn(name = "instructor_id", nullable = false)
+    private Instructor instructor;
+
+    // Quan hệ với StudentEnrollment
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StudentEnrollment> enrollments = new ArrayList<>();
 
     // Constructors
     public Course() {
     }
 
-    public Course(String title, CourseStatus status, Long instructorId) {
+    public Course(String title, CourseStatus status, Instructor instructor) {
         this.title = title;
         this.status = status;
-        this.instructorId = instructorId;
+        this.instructor = instructor;
     }
 
     // Getters and Setters
@@ -56,12 +64,31 @@ public class Course {
         this.status = status;
     }
 
-    public Long getInstructorId() {
-        return instructorId;
+    public Instructor getInstructor() {
+        return instructor;
     }
 
-    public void setInstructorId(Long instructorId) {
-        this.instructorId = instructorId;
+    public void setInstructor(Instructor instructor) {
+        this.instructor = instructor;
+    }
+
+    public List<StudentEnrollment> getEnrollments() {
+        return enrollments;
+    }
+
+    public void setEnrollments(List<StudentEnrollment> enrollments) {
+        this.enrollments = enrollments;
+    }
+
+    // Helper methods
+    public void addEnrollment(StudentEnrollment enrollment) {
+        enrollments.add(enrollment);
+        enrollment.setCourse(this);
+    }
+
+    public void removeEnrollment(StudentEnrollment enrollment) {
+        enrollments.remove(enrollment);
+        enrollment.setCourse(null);
     }
 
     @Override
@@ -70,7 +97,7 @@ public class Course {
                 "id=" + id +
                 ", title='" + title + '\'' +
                 ", status=" + status +
-                ", instructorId=" + instructorId +
+                ", instructor=" + (instructor != null ? instructor.getName() : "null") +
                 '}';
     }
 }

@@ -1,6 +1,8 @@
 package com.example.coursemanagement.entity;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "instructors")
@@ -15,6 +17,9 @@ public class Instructor {
 
     @Column(nullable = false, unique = true)
     private String email;
+
+    @OneToMany(mappedBy = "instructor", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Course> courses = new ArrayList<>();
 
     public Instructor() {
     }
@@ -46,6 +51,24 @@ public class Instructor {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public List<Course> getCourses() {
+        return courses;
+    }
+
+    public void setCourses(List<Course> courses) {
+        this.courses = courses;
+    }
+
+    public void addCourse(Course course) {
+        courses.add(course);
+        course.setInstructor(this);
+    }
+
+    public void removeCourse(Course course) {
+        courses.remove(course);
+        course.setInstructor(null);
     }
 
     @Override
